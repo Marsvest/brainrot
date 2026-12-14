@@ -49,7 +49,7 @@ class Sound:
             w = 2 * ((f * u) % 1) - 1
         env = np.where(
             u < 0.006,
-            1e-4 * (vol / 1e-4) ** (np.maximum(u, 0) / 0.006),
+            1e-4 * (vol / 1e-4) ** np.minimum(np.maximum(u, 0) / 0.006, 1.0),
             vol * (1e-4 / vol) ** ((u - 0.006) / (dur - 0.006)),
         )
         buf[n0:n0 + len(idx)] += w * env * self.volume
@@ -78,7 +78,9 @@ class Sound:
 
     def render(self, duration):
         """Вся дорожка: события → сэмплы (float, -1..1)."""
-        buf = np.zeros(int(duration * self.sr) + self.sr // 10, dtype=np.float64)
+        # +0.75с — хвост самого длинного звука (boom 0.7с+0.02), чтобы события
+        # у конца видео не обрезались по буферу
+        buf = np.zeros(int((duration + 0.75) * self.sr), dtype=np.float64)
         for t, name, o in self.events:
             v = max(0.15, min(1, o.get('v', 0.7)))
             i = o.get('i', 0)
