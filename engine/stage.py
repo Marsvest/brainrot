@@ -153,7 +153,12 @@ class Stage:
             return img
         w, h = img.size
         bw = max(8, round(w / 5)); bh = max(8, round(h / 5))
-        small = img.resize((bw, bh), Image.BILINEAR).filter(ImageFilter.GaussianBlur(2))
+        # как canvas: drawImage в 1/5 при imageSmoothingQuality 'low' — точечная выборка (замерено в браузере), затем blur(2px)
+        if w % 5 == 0 and h % 5 == 0:
+            small = Image.fromarray(np.asarray(img)[2::5, 2::5])
+        else:
+            small = img.resize((bw, bh), Image.BILINEAR)
+        small = small.filter(ImageFilter.GaussianBlur(2))
         up = small.resize((w, h), Image.BILINEAR)
         base = np.asarray(img, dtype=np.float32)
         glow_arr = np.asarray(up, dtype=np.float32) * glow
