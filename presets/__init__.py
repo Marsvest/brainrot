@@ -3,8 +3,11 @@
 from .spiro import SPIRO
 from .plinko import PLINKO
 from .dvd import DVD
+from .ring_escape import RINGS
 
-PRESETS = [SPIRO, PLINKO, DVD]
+PRESETS = [SPIRO, PLINKO, DVD, RINGS]
+# категории для пресетов без cat в файле — как в src/presets/index.js
+RINGS['cat'] = 'rings'
 CATEGORIES = [
     ['all', 'Все'],
     ['rings', 'Кольца и отскоки'],
