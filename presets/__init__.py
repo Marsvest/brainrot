@@ -13,8 +13,9 @@ from .smasher import SMASH
 from .lasers import LASERS
 from .polygon import POLYGON
 from .chain import CHAIN
+from .race import RACE
 
-PRESETS = [SPIRO, PLINKO, DVD, RINGS, HERO, COMET, TRAPS, SHAFT, MULTI, SMASH, LASERS, POLYGON, CHAIN]
+PRESETS = [SPIRO, PLINKO, DVD, RINGS, HERO, COMET, TRAPS, SHAFT, MULTI, SMASH, LASERS, POLYGON, CHAIN, RACE]
 # категории для пресетов без cat в файле — как в src/presets/index.js
 RINGS['cat'] = 'rings'
 HERO['cat'] = 'rings'
