@@ -171,7 +171,7 @@ class Stage:
         if st['title']:
             for i, ln in enumerate(_wrap(ov, st['title'], 960)):
                 y = gd['y'] + 40 + i * 78
-                ov.text(540, y, ln, 66, '#fff', weight=900, anchor='ma',
+                ov.text(540, y, ln, 66, '#fff', weight=900, anchor='ma', family='Unbounded',
                         stroke_w=12, stroke_color='rgba(0,0,0,0.85)')
         if st['counters'] and self.sim.stats:
             pad, gap, hh = 26, 18, 68
@@ -222,7 +222,7 @@ def _wrap(g, text, max_w):
         line = ''
         for w in para.split():
             t = line + ' ' + w if line else w
-            if g.measure(t, 66, weight=900) > max_w and line:
+            if g.measure(t, 66, weight=900, family='Unbounded') > max_w and line:
                 out.append(line)
                 line = w
             else:

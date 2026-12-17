@@ -45,25 +45,42 @@ def _find_font(name):
             return p
     return None
 
+# Шрифты JS-версии (вариативные; скачивает fetch_fonts.py). Без них текст набирается Arial.
+_WEB_FONTS = {
+    'Inter': os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'fonts', 'Inter[opsz,wght].ttf'),
+    'Unbounded': os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'fonts', 'Unbounded[wght].ttf'),
+}
+
 _FONTS = {}
 
-def load_font(size, weight=400, italic=False):
-    key = (round(size), weight, italic)
+def load_font(size, weight=400, italic=False, family='Inter'):
+    key = (round(size), weight, italic, family)
     if key in _FONTS:
         return _FONTS[key]
-    bold = weight >= 700
-    names = {
-        (True, True): ['arialbi.ttf', 'DejaVuSans-BoldOblique.ttf'],
-        (True, False): ['arialbd.ttf', 'DejaVuSans-Bold.ttf'],
-        (False, True): ['ariali.ttf', 'DejaVuSans-Oblique.ttf'],
-        (False, False): ['arial.ttf', 'DejaVuSans.ttf'],
-    }[(bold, italic)]
-    path = None
-    for n in names:
-        path = _find_font(n)
-        if path:
-            break
-    f = ImageFont.truetype(path, round(size)) if path else ImageFont.load_default(round(size))
+    web = _WEB_FONTS.get(family)
+    if web and os.path.exists(web):
+        f = ImageFont.truetype(web, round(size))
+        # Weight — насыщенность начертания; Optical size браузер подбирает по размеру набора
+        axes = []
+        for a in f.get_variation_axes():
+            n = a['name'].decode() if isinstance(a['name'], bytes) else str(a['name'])
+            v = size if 'Optical' in n else weight
+            axes.append(max(a['minimum'], min(a['maximum'], v)))
+        f.set_variation_by_axes(axes)
+    else:
+        bold = weight >= 700
+        names = {
+            (True, True): ['arialbi.ttf', 'DejaVuSans-BoldOblique.ttf'],
+            (True, False): ['arialbd.ttf', 'DejaVuSans-Bold.ttf'],
+            (False, True): ['ariali.ttf', 'DejaVuSans-Oblique.ttf'],
+            (False, False): ['arial.ttf', 'DejaVuSans.ttf'],
+        }[(bold, italic)]
+        path = None
+        for n in names:
+            path = _find_font(n)
+            if path:
+                break
+        f = ImageFont.truetype(path, round(size)) if path else ImageFont.load_default(round(size))
     _FONTS[key] = f
     return f
 
@@ -171,21 +188,47 @@ class G:
             self.im.paste(im, (x0, y0))
 
     def text(self, x, y, s, size, color, weight=400, italic=False,
-             anchor='la', stroke_w=0, stroke_color=None, max_w=None):
-        f = load_font(size * self.ss, weight, italic)
+             anchor='la', stroke_w=0, stroke_color=None, max_w=None, family='Inter'):
+        f = load_font(size * self.ss, weight, italic, family)
         if max_w:
             while self.d.textlength(str(s), font=f) > max_w * self.ss and size > 6:
                 size *= 0.96
-                f = load_font(size * self.ss, weight, italic)
+                f = load_font(size * self.ss, weight, italic, family)
         kw = {}
         if stroke_w:
             kw['stroke_width'] = max(1, round(stroke_w * self.ss))
             kw['stroke_fill'] = self._c(stroke_color)
-        self.d.text((self._s(x + self.ox), self._s(y + self.oy)), str(s), font=f,
-                    fill=self._c(color), anchor=anchor, **kw)
+        at = (self._s(x + self.ox), self._s(y + self.oy))
+        fill = self._c(color)
+        if italic and family in _WEB_FONTS and os.path.exists(_WEB_FONTS[family]):
+            self._oblique_text(at, str(s), f, fill, anchor, kw)
+            return
+        self.d.text(at, str(s), font=f, fill=fill, anchor=anchor, **kw)
 
-    def measure(self, s, size, weight=400, italic=False):
-        return self.d.textlength(str(s), font=load_font(size * self.ss, weight, italic)) / self.ss
+    def _oblique_text(self, at, s, f, fill, anchor, kw):
+        """Синтетический курсив как в браузере (font-synthesis: style): прямой шрифт + наклон ~14°.
+        Текст рисуется непрозрачно и наклоняется в премультиплицированном слое (иначе тёмная кайма),
+        альфа применяется маской при вставке."""
+        sx, sy = at
+        bb = self.d.textbbox((0, 0), s, font=f, anchor=anchor, **kw)
+        w, h = bb[2] - bb[0], bb[3] - bb[1]
+        pad = int(h * 0.3) + 2
+        ox, oy = pad - bb[0], pad - bb[1]  # позиция якоря внутри слоя
+        layer = Image.new('RGBA', (w + pad * 2, h + pad * 2), (0, 0, 0, 0))
+        kw2 = {k: (v[:3] + (255,)) if k == 'stroke_fill' else v for k, v in kw.items()}
+        ImageDraw.Draw(layer, 'RGBA').text((ox, oy), s, font=f, fill=fill[:3] + (255,), anchor=anchor, **kw2)
+        k = 0.25
+        base = pad + h  # наклон вокруг нижней кромки текста
+        layer = layer.convert('RGBa').transform(
+            (layer.width + int(h * k) + 1, layer.height), Image.AFFINE, (1, k, -k * base, 0, 1, 0),
+            resample=Image.BICUBIC).convert('RGBA')
+        mask = layer.getchannel('A')
+        if fill[3] < 255:
+            mask = mask.point(lambda v: v * fill[3] // 255)
+        self.im.paste(layer, (round(sx - ox - k * (base - oy)), round(sy - oy)), mask)
+
+    def measure(self, s, size, weight=400, italic=False, family='Inter'):
+        return self.d.textlength(str(s), font=load_font(size * self.ss, weight, italic, family)) / self.ss
 
     def frame(self):
         """Уменьшение SS→1× (боксовый фильтр ≈ антиалиасинг canvas)."""

@@ -124,6 +124,19 @@ src/
 public/       иконки, manifest, sw.js (офлайн), robots.txt, sitemap.xml, og.jpg
 ```
 
+## Python-рендер (CLI)
+
+Ветка `python` — тот же генератор, переписанный на Python + PIL: те же 18 пресетов, физика один в один,
+офлайн-рендер MP4 1080×1920 со синтезированным звуком через ffmpeg.
+
+```bash
+pip install -r requirements.txt
+python fetch_fonts.py                              # шрифты Inter/Unbounded как на сайте (иначе текст будет Arial)
+python main.py plinko --seed 42 --seconds 10       # → zalip_plinko_42.mp4
+python render_all.py                               # все пресеты в renders/
+python test_smoke.py                               # самопроверка: детерминизм, кадр, звук, mp4
+```
+
 ## Лицензия
 
 [MIT](LICENSE) — используй, форкай, вставляй в свои ролики сколько угодно, в том числе в монетизируемые.
