@@ -188,14 +188,22 @@ class G:
         im = img.im
         if img.ss != self.ss:
             im = im.resize((round(img.w * self.ss), round(img.h * self.ss)), Image.BILINEAR)
+        W, H = self.im.size
+        bx0, by0 = max(0, x0), max(0, y0)
+        bx1, by1 = min(W, x0 + im.width), min(H, y0 + im.height)
+        if bx1 <= bx0 or by1 <= by0:
+            return
+        box = (bx0 - x0, by0 - y0, bx1 - x0, by1 - y0)
+        if getattr(img, 'premul', False):
+            # canvas хранит premultiplied-пиксели: out = src + dst·(1 − a)
+            src = np.asarray(im.crop(box), dtype=np.float32)
+            dst = np.asarray(self.im.crop((bx0, by0, bx1, by1)).convert('RGB'), dtype=np.float32)
+            out = src[..., :3] + dst * ((255 - src[..., 3:4]) / 255)
+            self.im.paste(Image.fromarray(np.clip(np.rint(out), 0, 255).astype(np.uint8)), (bx0, by0))
+            return
         if im.mode == 'RGBA':
-            W, H = self.im.size
-            bx0, by0 = max(0, x0), max(0, y0)
-            bx1, by1 = min(W, x0 + im.width), min(H, y0 + im.height)
-            if bx1 <= bx0 or by1 <= by0:
-                return
             region = self.im.crop((bx0, by0, bx1, by1)).convert('RGBA')
-            region.alpha_composite(im.crop((bx0 - x0, by0 - y0, bx1 - x0, by1 - y0)))
+            region.alpha_composite(im.crop(box))
             self.im.paste(region.convert(self.im.mode), (bx0, by0))
         else:
             self.im.paste(im, (x0, y0))
@@ -250,10 +258,13 @@ class G:
         return self.im.resize((self.w, self.h), Image.BOX)
 
 class Board:
-    """Накопительный оффскрин пресета (canvas-элемент в браузере). Рисуется в 'lighter' — цвета складываются."""
+    """Накопительный оффскрин пресета (canvas-элемент в браузере). Рисуется в 'lighter' — цвета складываются.
+    Буфер хранится премультиплицированным, как пиксели canvas."""
+    premul = True
+
     def __init__(self, w, h, ss=1):
         self.w, self.h, self.ss = w, h, ss
-        self.buf = np.zeros((h * ss, w * ss, 4), dtype=np.uint8)  # RGBA, прозрачный
+        self.buf = np.zeros((h * ss, w * ss, 4), dtype=np.uint8)  # premultiplied RGBA, прозрачный
 
     @property
     def im(self):
@@ -278,6 +289,17 @@ class Board:
             r = w / 2
             for px, py in ((xa - x0i, ya - y0i), (xb - x0i, yb - y0i)):
                 d.ellipse([px - r, py - r, px + r, py + r], fill=rgba)
-        # 'lighter': поканальное сложение с насыщением
-        reg = self.buf[y0i:y1i, x0i:x1i].astype(np.uint16) + np.asarray(layer, dtype=np.uint16)
+        # 'lighter': складываются premultiplied-цвет и альфа (с насыщением)
+        src = np.asarray(layer, dtype=np.float32)
+        src[..., :3] = np.rint(src[..., :3] * (src[..., 3:4] / 255))
+        reg = self.buf[y0i:y1i, x0i:x1i].astype(np.float32) + src
         self.buf[y0i:y1i, x0i:x1i] = np.minimum(reg, 255).astype(np.uint8)
+
+    def fade(self, f):
+        """source-over чёрным с альфой f (fillRect в canvas): a8 = round(f·255), затем
+        round(v·(255−a8)/255); альфа растёт: a8 + round(a·(255−a8)/255). Формулы замерены в браузере."""
+        a8 = int(np.rint(min(1.0, f) * 255))
+        b = self.buf.astype(np.float32)
+        k = (255 - a8) / 255
+        self.buf[..., :3] = np.clip(np.rint(b[..., :3] * k), 0, 255)
+        self.buf[..., 3] = np.minimum(255, a8 + np.rint(b[..., 3] * k))

@@ -12,7 +12,7 @@ def spiro_create(p, api):
     S = p['size']
     size = math.ceil(S * 2 + 60)
     ox = cx - size / 2; oy = cy - size / 2
-    board = Board(size, size, 1)  # в браузере offscreen-доска всегда 1×
+    board = Board(size, size, 2)  # 2×: сглаживание линий получается при уменьшении кадра, как AA canvas
     Rg = S; rg = (S * p['teeth']) / max(p['teeth'] + 1, p['ring']); d = rg * p['pen']
 
     def gcd(a, b):

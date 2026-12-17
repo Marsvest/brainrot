@@ -1,6 +1,5 @@
 # Неоновый калейдоскоп: порция src/presets/neonDraw.js.
 import math
-import numpy as np
 from engine.stage import Sim
 from engine.canvas import Board
 from engine.physics import TAU, contain_in_circle, set_speed
@@ -10,7 +9,7 @@ from engine.color import hsl_to_hex
 def neon_create(p, api):
     cx, cy, rng = api.cx, api.cy, api.rng
     R = p['R']; size = math.ceil(R * 2 + 20); ox = cx - size / 2; oy = cy - size / 2
-    board = Board(size, size, 1)  # в браузере offscreen-доска всегда 1×
+    board = Board(size, size, 2)  # 2×: сглаживание линий получается при уменьшении кадра, как AA canvas
     balls = []
     for i in range(p['balls']):
         a = rng() * TAU; d = rng() * R * 0.5
@@ -41,9 +40,7 @@ def neon_create(p, api):
         t += h
         fade_acc += h
         if p['fade'] > 0 and fade_acc > 0.1:
-            # source-over чёрным с альфой: буфер доски тускнеет
-            k = 1 - min(1, p['fade'] * fade_acc * 0.5)
-            board.buf[:] = (board.buf * k).astype(np.uint8)
+            board.fade(p['fade'] * fade_acc * 0.5)  # source-over чёрным с альфой
             fade_acc = 0
         for b in balls:
             b['vy'] += p['gravity'] * h
