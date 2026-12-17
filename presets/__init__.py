@@ -19,7 +19,9 @@ from .neon_draw import NEON
 from .pendulum import PENDULUM
 from .sand import SAND
 
-PRESETS = [SPIRO, PLINKO, DVD, RINGS, HERO, COMET, TRAPS, SHAFT, MULTI, SMASH, LASERS, POLYGON, CHAIN, RACE, PAINT, NEON, PENDULUM, SAND]
+# порядок как в src/presets/index.js JS-версии
+PRESETS = [RINGS, TRAPS, SHAFT, MULTI, SMASH, COMET, LASERS, HERO,
+           PLINKO, POLYGON, CHAIN, RACE, PAINT, NEON, SPIRO, PENDULUM, SAND, DVD]
 # категории для пресетов без cat в файле — как в src/presets/index.js
 RINGS['cat'] = 'rings'
 HERO['cat'] = 'rings'

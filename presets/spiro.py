@@ -3,6 +3,7 @@ import math
 from engine.stage import Sim
 from engine.canvas import Board
 from engine.color import palette, PALETTE_OPTIONS
+from presets.common import js_round
 
 TAU = math.pi * 2
 
@@ -17,13 +18,13 @@ def spiro_create(p, api):
     def gcd(a, b):
         return gcd(b, a % b) if b else a
 
-    g0 = gcd(round(p['teeth']), round(p['ring']))
-    loops = round(p['teeth']) / g0  # число оборотов до замыкания
+    g0 = gcd(js_round(p['teeth']), js_round(p['ring']))
+    loops = js_round(p['teeth']) / g0  # число оборотов до замыкания
     fr_raw = [2 + rng.int(0, 2), 3 + rng.int(0, 2), 2 + rng.int(0, 2), 3 + rng.int(0, 2)]
     fr = [f * (1 + (rng() - 0.5) * p['detune'] * 2) for f in fr_raw]
     ph = [0, rng() * TAU, rng() * TAU, rng() * TAU]
-    rose_k = round(p['teeth']) / round(p['ring'] / 10 or 1)
-    t_end = loops * TAU if p['mode'] == 'spiro' else (TAU * max(1, round(p['ring'] / 10)) if p['mode'] == 'rose' else 160)
+    rose_k = js_round(p['teeth']) / js_round(p['ring'] / 10 or 1)
+    t_end = loops * TAU if p['mode'] == 'spiro' else (TAU * max(1, js_round(p['ring'] / 10)) if p['mode'] == 'rose' else 160)
     u = 0; prev = None; done = False
 
     def at(s):
@@ -75,7 +76,7 @@ def spiro_create(p, api):
         g.circle(prev[0], prev[1], 4, fill='#fff')
 
     def stats():
-        return [['Нарисовано', f'{min(100, round((u / t_end) * 100))}%']]
+        return [['Нарисовано', f'{min(100, js_round((u / t_end) * 100))}%']]
 
     sim.step = step; sim.render = render; sim.stats = stats
     return sim

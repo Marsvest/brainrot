@@ -3,12 +3,13 @@ import math
 from engine.stage import Sim
 from engine.physics import collide_circle_point, collide_segment, collide_all, clamp_speed
 from engine.color import palette, PALETTE_OPTIONS, mix
+from presets.common import js_round
 
 MULTS = ['x0.2', 'x0.5', 'x1', 'x2', 'x3', 'x5', 'x10', 'x25', 'x50', 'x100', 'x250', 'x1000']
 
 def plinko_create(p, api):
     cx, cy, rng, fx = api.cx, api.cy, api.rng, api.fx
-    rows = round(p['rows']); sp = p['spacing']; rh = sp * 0.866
+    rows = js_round(p['rows']); sp = p['spacing']; rh = sp * 0.866
     total_h = rows * rh + 150
     top = cy - total_h / 2 + 30
     pegs = []
@@ -22,7 +23,7 @@ def plinko_create(p, api):
     bins = []
     for k in range(nb):
         dist = abs(k - (nb - 1) / 2) / ((nb - 1) / 2)
-        mi = min(len(MULTS) - 1, round(dist * min(len(MULTS) - 1, nb / 2 + 2)))
+        mi = min(len(MULTS) - 1, js_round(dist * min(len(MULTS) - 1, nb / 2 + 2)))
         bins.append({'x0': last[k]['x'], 'x1': last[k + 1]['x'], 'n': 0, 'f': 0,
                      'label': MULTS[mi], 'color': mix(p['cold'], p['hot'], dist ** 1.3)})
     walls = []
@@ -62,10 +63,10 @@ def plinko_create(p, api):
             for b in balls:
                 b['vy'] += p['gravity'] * hh
                 b['x'] += b['vx'] * hh; b['y'] += b['vy'] * hh
-                ri = round((b['y'] - top) / rh)
+                ri = js_round((b['y'] - top) / rh)
                 for i in range(max(0, ri - 1), min(rows - 1, ri + 1) + 1):
                     row = pegs[i]
-                    j0 = round((b['x'] - row[0]['x']) / sp)
+                    j0 = js_round((b['x'] - row[0]['x']) / sp)
                     for j in range(max(0, j0 - 1), min(len(row) - 1, j0 + 1) + 1):
                         g = row[j]
                         imp = collide_circle_point(b, g['x'], g['y'], p['pegR'], 0, 0, p['bounce'])

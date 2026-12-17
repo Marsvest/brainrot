@@ -2,7 +2,7 @@
 import math
 from engine.stage import Sim
 from engine.color import hsl_to_hex
-from presets.common import banner
+from presets.common import banner, js_round
 
 def dvd_create(p, api):
     cx, cy, rng, fx = api.cx, api.cy, api.rng, api.fx
@@ -74,10 +74,10 @@ def dvd_create(p, api):
         def draw(L, x, y, hue, alpha):
             g.set_alpha(alpha)
             c = hsl_to_hex(hue, 95, 60)
-            g.text(x + lw / 2, y + lh * 0.38, p['text'] or 'DVD', round(lh * 0.62), c,
+            g.text(x + lw / 2, y + lh * 0.38, p['text'] or 'DVD', js_round(lh * 0.62), c,
                    weight=900, italic=True, anchor='mm', max_w=lw * 0.98)
             g.ellipse(x + lw / 2, y + lh * 0.82, lw * 0.42, lh * 0.13, fill=c)
-            g.text(x + lw / 2, y + lh * 0.83, 'VIDEO', round(lh * 0.16), '#000', weight=900, anchor='mm')
+            g.text(x + lw / 2, y + lh * 0.83, 'VIDEO', js_round(lh * 0.16), '#000', weight=900, anchor='mm')
 
         for L in logos:
             tr = L['trail']
