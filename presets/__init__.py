@@ -15,8 +15,9 @@ from .polygon import POLYGON
 from .chain import CHAIN
 from .race import RACE
 from .paint_war import PAINT
+from .neon_draw import NEON
 
-PRESETS = [SPIRO, PLINKO, DVD, RINGS, HERO, COMET, TRAPS, SHAFT, MULTI, SMASH, LASERS, POLYGON, CHAIN, RACE, PAINT]
+PRESETS = [SPIRO, PLINKO, DVD, RINGS, HERO, COMET, TRAPS, SHAFT, MULTI, SMASH, LASERS, POLYGON, CHAIN, RACE, PAINT, NEON]
 # категории для пресетов без cat в файле — как в src/presets/index.js
 RINGS['cat'] = 'rings'
 HERO['cat'] = 'rings'
