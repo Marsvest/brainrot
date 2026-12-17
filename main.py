@@ -47,6 +47,10 @@ def build_parser(preset=None):
 
 def main(argv=None):
     argv = sys.argv[1:] if argv is None else argv
+    # при перенаправлении вывода (в файл, пайп) кодировка консоли может не содержать «×» — не падать на печати
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, 'reconfigure'):
+            stream.reconfigure(errors='replace')
     # флаги пресета зависят от пресета: сначала узнаём пресет, потом строим полный парсер
     ap0 = argparse.ArgumentParser(add_help=False)
     ap0.add_argument('preset', nargs='?', choices=[p['id'] for p in PRESETS], default='plinko')
