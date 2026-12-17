@@ -152,17 +152,15 @@ def create_ring_sim(p, api, mode):
                 g.set_alpha(r['flash'] * 0.9)
                 round_arc(g, cx, cy, r['R'], a0, a1, '#fff', p['thick'] * (1 + r['flash'] * 0.6))
         g.set_alpha(1)
-        # хвост — сложением ('lighter'), как в canvas
+        # хвост (в canvas — 'lighter'; здесь альфа, свечение добавляет bloom сцены)
         if p['trail'] and len(trail) > 4:
             n = len(trail) // 2
             tc = hsl_to_hex((p['hue'] + t * 90) % 360, 95, 62) if character else p['ballColor']
-            g.lighter(True)
             for k in range(1, n):
                 f = k / n
                 g.set_alpha(f * 0.8)
                 g.line(trail[(k - 1) * 2], trail[(k - 1) * 2 + 1], trail[k * 2], trail[k * 2 + 1],
                        tc, max(1, ball['r'] * 2 * f), cap='round')
-            g.lighter(False)
             g.set_alpha(1)
         draw_ball(g)
 

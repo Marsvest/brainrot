@@ -52,11 +52,9 @@ def pendulum_create(p, api):
                 if len(tr) > 40:
                     del tr[:2]
                 m = len(tr)
-                g.lighter(True)  # шлейф сложением, как в canvas
                 for k in range(2, m, 2):
                     g.set_alpha((k / m) * 0.4)
                     g.line(tr[k - 2], tr[k - 1], tr[k], tr[k + 1], cols[i], p['bobR'] * 1.4 * (k / m), cap='round')
-                g.lighter(False)
                 g.set_alpha(1)
             if p['strings'] and p['view'] != 'top':
                 g.line(px, py, x, y, 'rgba(255,255,255,0.25)', 2, cap='round')
