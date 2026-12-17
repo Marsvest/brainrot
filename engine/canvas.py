@@ -1,7 +1,7 @@
 # Холст: обёртка над PIL, заменяющая canvas 2D context из браузера.
 # Антиалиасинг браузера имитируется суперсэмплингом: всё рисуется в SS раз крупнее
 # жёсткими краями (PIL не сглаживает), затем кадр уменьшается с боксовым фильтром.
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw, ImageFont, ImageChops
 from .color import hsl_rgb
 import os
 import numpy as np
@@ -94,6 +94,19 @@ class G:
         self.im = Image.new(mode, (w * ss, h * ss), parse_color(color)[:3])
         self.d = ImageDraw.Draw(self.im, 'RGBA')
         self.alpha = 1.0
+        self.add = None
+
+    def lighter(self, on):
+        """globalCompositeOperation = 'lighter': секция примитивов копится на чёрном слое и складывается с кадром.
+        shortcut: примитивы внутри одной секции перекрываются по alpha-over, а не складываются, как каждый stroke в canvas
+        (расходятся только точки пересечения линий); усложнять, если понадобится точность в местах пересечений."""
+        if on:
+            self.add = Image.new('RGB', self.im.size, (0, 0, 0))
+            self.d0, self.d = self.d, ImageDraw.Draw(self.add, 'RGBA')
+        elif self.add is not None:
+            self.im = ImageChops.add(self.im if self.im.mode == 'RGB' else self.im.convert('RGB'), self.add)
+            self.d = self.d0 = ImageDraw.Draw(self.im, 'RGBA')
+            self.add = None
 
     def offset(self, dx, dy):
         self.ox, self.oy = dx, dy

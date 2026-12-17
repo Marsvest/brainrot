@@ -12,9 +12,12 @@ from presets.common import js_round
 def smash_create(p, api):
     cx, cy, rng, fx = api.cx, api.cy, api.rng, api.fx
     R = p['R']; dot = p['dot']; sp = dot * 2 + 1.2
-    # доска со статичными шариками рисуется один раз в отдельный canvas, потом только «стираем»
+    # доска со статичными шариками рисуется один раз в отдельный canvas, потом только «стираем».
+    # BS = 2: точки и стирание рисуются с запасом по разрешению — края сглаживаются при уменьшении кадра,
+    # как антиалиасинг canvas (в 1× у PIL края жёсткие, и «съеденная» дорожка получается гребёнкой)
     size = math.ceil(R * 2 + 8); ox = cx - size / 2; oy = cy - size / 2
-    im = Image.new('RGBA', (size, size), (0, 0, 0, 0))
+    BS = 2
+    im = Image.new('RGBA', (size * BS, size * BS), (0, 0, 0, 0))
     d = ImageDraw.Draw(im)
     xs = []; ys = []; cols = []
     row_h = (sp * math.sqrt(3)) / 2
@@ -47,13 +50,14 @@ def smash_create(p, api):
     N = len(xs)
     alive = [1] * N
     for i in range(N):
-        d.ellipse([xs[i] - ox - dot, ys[i] - oy - dot, xs[i] - ox + dot, ys[i] - oy + dot], fill=(*cols[i], 255))
+        bx, by = (xs[i] - ox) * BS, (ys[i] - oy) * BS
+        d.ellipse([bx - dot * BS, by - dot * BS, bx + dot * BS, by + dot * BS], fill=(*cols[i], 255))
     # сетка для быстрого поиска
     cs = sp * 2; gw = math.ceil(size / cs) + 2
     grid = [[] for _ in range(gw * gw)]
     for i in range(N):
         grid[int((ys[i] - oy) / cs) * gw + int((xs[i] - ox) / cs)].append(i)
-    board = SimpleNamespace(im=im, ss=1, w=size, h=size)
+    board = SimpleNamespace(im=im, ss=BS, w=size, h=size)
     wreckers = []
     for k in range(p['wreckers']):
         a = rng() * TAU
@@ -82,11 +86,14 @@ def smash_create(p, api):
                     alive[i] = 0; killed += 1; hits += 1
                     # destination-out: точка стирается с доски одной маской за вызов
                     if m is None:
-                        msz = int(rr * 2) + 4
+                        msz = (int(rr * 2) + 4) * BS
                         m = Image.new('L', (msz, msz), 0); dm = ImageDraw.Draw(m)
-                        mbx = int(w['x'] - rr - ox) - 2; mby = int(w['y'] - rr - oy) - 2
-                    lx = xs[i] - ox - mbx; ly = ys[i] - oy - mby
-                    dm.ellipse([lx - dot - 1, ly - dot - 1, lx + dot + 1, ly + dot + 1], fill=255)
+                        mbx = (int(w['x'] - rr - ox) - 2) * BS; mby = (int(w['y'] - rr - oy) - 2) * BS
+                    lx = (xs[i] - ox) * BS - mbx; ly = (ys[i] - oy) * BS - mby
+                    # радиус стирания dot+0.6, а не dot+1: PIL растеризует эллипс с запасом ~0.5 px и задевает
+                    # соседние живые точки (до них dot+1.2), в canvas геометрия точная — края дорожки чистые
+                    e = (dot + 0.6) * BS
+                    dm.ellipse([lx - e, ly - e, lx + e, ly + e], fill=255)
                     dd = math.hypot(dx, dy) or 1; s = rng.range(150, 520)
                     fx.add(xs[i], ys[i], (dx / dd) * s + w['vx'] * 0.35, (dy / dd) * s + w['vy'] * 0.35, {
                         'life': rng.range(0.5, 1.2), 'size': dot * 1.1, 'color': cols[i], 'g': 1200, 'drag': 1.2, 'kind': 2,
@@ -142,9 +149,11 @@ def smash_create(p, api):
         for w in wreckers:
             tr = w['trail']
             n = len(tr)
+            g.lighter(True)  # шлейф сложением, как в canvas
             for k in range(2, n, 2):
                 g.set_alpha((k / n) * 0.25)
                 g.line(tr[k - 2], tr[k - 1], tr[k], tr[k + 1], '#ffffff', w['r'] * 1.6 * (k / n), cap='round')
+            g.lighter(False)
             g.set_alpha(1)
             g.circle(w['x'], w['y'], w['r'], fill='#0b0b0f', stroke='#fff', width=max(3, w['r'] * 0.12))
             if p['face']:

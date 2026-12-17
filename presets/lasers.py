@@ -148,7 +148,8 @@ def lasers_create(p, api):
         g.circle(cx, cy, R, stroke=p['rimColor'], width=6)
         for r in rings:
             r.draw(g, cx, cy, t, p['ringColor'], True)
-        # лучи (в canvas — 'lighter'; здесь альфа, свечение добавляет bloom сцены)
+        # лучи сложением ('lighter'), как в canvas
+        g.lighter(True)
         by_color = {}
         for b in beams:
             by_color.setdefault(b['c'], []).append(b)
@@ -157,6 +158,7 @@ def lasers_create(p, api):
                 k = b['life'] / p['fade']
                 g.set_alpha(0.15 + k * 0.6)
                 g.line(b['x1'], b['y1'], b['x2'], b['y2'], c, 1.5 + 3.5 * k, cap='round')
+        g.lighter(False)
         g.set_alpha(1)
         for f in fighters:
             if not f['alive']:
