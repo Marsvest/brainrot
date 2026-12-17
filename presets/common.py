@@ -13,7 +13,16 @@ def js_round(x):
 
 
 def round_arc(g, cx, cy, r, a0, a1, color, width):
-    """Дуга с круглыми концами (canvas lineCap='round'; PIL умеет только плоские)."""
-    g.arc(cx, cy, r, a0, a1, color, width)
+    """Дуга с круглыми концами (canvas lineCap='round'; PIL умеет только плоские).
+    Кольцевой сектор заполняется полигоном: PIL рисует arc(width) по пиксель ширины за проход,
+    на толстых кольцах это в ~6 раз медленнее."""
+    half = width / 2
+    # шаг по углу — из хорды: её прогиб r·θ²/8 < ~0.15px
+    n = max(2, math.ceil((a1 - a0) * math.sqrt(max(r, 1) / 1.2)) + 1)
+    ang = [a0 + (a1 - a0) * i / (n - 1) for i in range(n)]
+    ri = max(0.0, r - half)
+    pts = [(cx + math.cos(a) * (r + half), cy + math.sin(a) * (r + half)) for a in ang]
+    pts += [(cx + math.cos(a) * ri, cy + math.sin(a) * ri) for a in reversed(ang)]
+    g.polygon(pts, fill=color)
     for a in (a0, a1):
-        g.circle(cx + math.cos(a) * r, cy + math.sin(a) * r, width / 2, fill=color)
+        g.circle(cx + math.cos(a) * r, cy + math.sin(a) * r, half, fill=color)

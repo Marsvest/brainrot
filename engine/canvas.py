@@ -149,6 +149,9 @@ class G:
     def ellipse(self, cx, cy, rx, ry, fill=None):
         self.d.ellipse(self._p(cx - rx, cy - ry, cx + rx, cy + ry), fill=self._c(fill))
 
+    def polygon(self, pts, fill=None):
+        self.d.polygon(self._p(*[c for pt in pts for c in pt]), fill=self._c(fill))
+
     def paste(self, img, x, y):
         """Изображение (мировые пиксели) — как drawImage. RGBA-слои компонуются с альфой."""
         x0 = round((x + self.ox) * self.ss); y0 = round((y + self.oy) * self.ss)
