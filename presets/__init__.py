@@ -11,8 +11,9 @@ from .spike_shaft import SHAFT
 from .multipliers import MULTI
 from .smasher import SMASH
 from .lasers import LASERS
+from .polygon import POLYGON
 
-PRESETS = [SPIRO, PLINKO, DVD, RINGS, HERO, COMET, TRAPS, SHAFT, MULTI, SMASH, LASERS]
+PRESETS = [SPIRO, PLINKO, DVD, RINGS, HERO, COMET, TRAPS, SHAFT, MULTI, SMASH, LASERS, POLYGON]
 # категории для пресетов без cat в файле — как в src/presets/index.js
 RINGS['cat'] = 'rings'
 HERO['cat'] = 'rings'
