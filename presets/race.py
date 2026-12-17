@@ -133,10 +133,13 @@ def race_create(p, api):
             for b in balls:
                 if not b['done']:
                     g.text(b['x'], b['y'] - b['r'] - 6, b['name'], 26, b['c'], weight=800, anchor='ms')
-        # таблица финиша (медали-эмодзи из JS заменены цифрами: в PIL нет цветных эмодзи)
+        # таблица финиша: медали (🥇🥈🥉 в JS) — нарисованные кружки с местом
         for i, b in enumerate(finished[:3]):
             g.rect(xl + 10, top - 150 + i * 44, 300, 40, fill='rgba(0,0,0,0.6)')
-            g.text(xl + 22, top - 130 + i * 44, f'{i + 1}. {b["name"]}', 30, b['c'], weight=800, anchor='lm')
+            my = top - 130 + i * 44
+            g.circle(xl + 36, my, 14, fill=('#f7c948', '#cfd6de', '#d9955b')[i], stroke='#7a5a16', width=2)
+            g.text(xl + 36, my + 1, str(i + 1), 18, '#5a4000', weight=900, anchor='mm')
+            g.text(xl + 60, my, b['name'], 30, b['c'], weight=800, anchor='lm')
         if done_t >= 0 and finished:
             banner(g, cx, cy, f'{finished[0]["name"].upper()} ПОБЕДИЛ!', finished[0]['c'])
 
