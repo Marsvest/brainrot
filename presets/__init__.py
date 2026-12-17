@@ -5,11 +5,13 @@ from .plinko import PLINKO
 from .dvd import DVD
 from .ring_escape import RINGS
 from .ball_rings import HERO
+from .comet import COMET
 
-PRESETS = [SPIRO, PLINKO, DVD, RINGS, HERO]
+PRESETS = [SPIRO, PLINKO, DVD, RINGS, HERO, COMET]
 # категории для пресетов без cat в файле — как в src/presets/index.js
 RINGS['cat'] = 'rings'
 HERO['cat'] = 'rings'
+COMET['cat'] = 'rings'
 CATEGORIES = [
     ['all', 'Все'],
     ['rings', 'Кольца и отскоки'],
