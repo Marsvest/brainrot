@@ -7,6 +7,7 @@ from engine.stage import Sim
 from engine.canvas import G
 from engine.physics import TAU, DEG, collide_arc, clamp_speed
 from engine.color import mix, hsl_to_hex
+from presets.common import round_arc
 
 
 def create_ring_sim(p, api, mode):
@@ -146,13 +147,10 @@ def create_ring_sim(p, api, mode):
             gc = r['g0'] + r['omega'] * t
             a0 = gc + gap / 2; a1 = gc + gap / 2 + TAU - gap
             g.set_alpha(1 if i == cur else (0.85 if character else 0.92))
-            g.arc(cx, cy, r['R'], a0, a1, r['color'], p['thick'])
-            # круглые концы линии (canvas lineCap='round')
-            for a in (a0, a1):
-                g.circle(cx + math.cos(a) * r['R'], cy + math.sin(a) * r['R'], half, fill=r['color'])
+            round_arc(g, cx, cy, r['R'], a0, a1, r['color'], p['thick'])
             if r['flash'] > 0:
                 g.set_alpha(r['flash'] * 0.9)
-                g.arc(cx, cy, r['R'], a0, a1, '#fff', p['thick'] * (1 + r['flash'] * 0.6))
+                round_arc(g, cx, cy, r['R'], a0, a1, '#fff', p['thick'] * (1 + r['flash'] * 0.6))
         g.set_alpha(1)
         # хвост (в canvas — 'lighter'; здесь альфа, свечение добавляет bloom сцены)
         if p['trail'] and len(trail) > 4:
