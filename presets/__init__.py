@@ -10,8 +10,9 @@ from .traps import TRAPS
 from .spike_shaft import SHAFT
 from .multipliers import MULTI
 from .smasher import SMASH
+from .lasers import LASERS
 
-PRESETS = [SPIRO, PLINKO, DVD, RINGS, HERO, COMET, TRAPS, SHAFT, MULTI, SMASH]
+PRESETS = [SPIRO, PLINKO, DVD, RINGS, HERO, COMET, TRAPS, SHAFT, MULTI, SMASH, LASERS]
 # категории для пресетов без cat в файле — как в src/presets/index.js
 RINGS['cat'] = 'rings'
 HERO['cat'] = 'rings'
@@ -20,6 +21,7 @@ TRAPS['cat'] = 'multiply'
 SHAFT['cat'] = 'multiply'
 MULTI['cat'] = 'multiply'
 SMASH['cat'] = 'battle'
+LASERS['cat'] = 'battle'
 CATEGORIES = [
     ['all', 'Все'],
     ['rings', 'Кольца и отскоки'],
