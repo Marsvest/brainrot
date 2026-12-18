@@ -1,15 +1,16 @@
 <div align="center">
 
-# ◎ Zalipalki · Satisfying Video Generator
+# ◎ Brainrot · Satisfying Video Generator
 
 **Free open-source generator of satisfying physics videos for the bottom half of TikTok, YouTube Shorts and Reels clips — rendered offline in Python.**
 18 presets, one-click randomness, MP4 1080×1920 with synthesized sound — no registration, no browser, no watermarks.
 
-[![Open the website](https://img.shields.io/badge/▶_Open-yurchik228336.github.io%2Fzalipalki-8b5cf6?style=for-the-badge)](https://yurchik228336.github.io/zalipalki/)
+*Based on [zalipalki](https://github.com/yurchik228336/zalipalki) by [yurchik228336](https://github.com/yurchik228336) — this fork adds an offline Python renderer of the same 18 presets.*
+
+[![Open the original's live demo](https://img.shields.io/badge/▶_Live_demo-yurchik228336.github.io%2Fzalipalki-8b5cf6?style=for-the-badge)](https://yurchik228336.github.io/zalipalki/)
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-a78bfa.svg)](LICENSE)
-[![Release](https://img.shields.io/github/v/release/yurchik228336/zalipalki?color=ec4899)](https://github.com/yurchik228336/zalipalki/releases)
-[![Stars](https://img.shields.io/github/stars/yurchik228336/zalipalki?style=social)](https://github.com/yurchik228336/zalipalki/stargazers)
+[![Stars](https://img.shields.io/github/stars/Marsvest/brainrot?style=social)](https://github.com/Marsvest/brainrot/stargazers)
 ![Python](https://img.shields.io/badge/Python-3.10+-3776ab?logo=python&logoColor=white)
 ![PIL](https://img.shields.io/badge/render-Pillow%20%2B%20numpy-8b5cf6)
 ![ffmpeg](https://img.shields.io/badge/mux-ffmpeg%20%2B%20libx264-3ddc84?logo=ffmpeg&logoColor=white)
@@ -20,11 +21,21 @@
 
 ## What it is
 
-The «streamer on top, satisfying loop on bottom» format keeps viewers watching until the end of the clip. **Zalipalki** renders those **satisfying videos** for you: pick a preset, run it with a seed, and get a ready MP4 1080×1920 for CapCut, Premiere or DaVinci Resolve.
+The «streamer on top, satisfying loop on bottom» format keeps viewers watching until the end of the clip. **Brainrot** renders those **satisfying videos** for you: pick a preset, run it with a seed, and get a ready MP4 1080×1920 for CapCut, Premiere or DaVinci Resolve.
 
-**This repo is the Python version.** The whole generator — physics, rendering, glow, particles, sound — is implemented in **Python + Pillow + numpy** and muxed to MP4 (H.264 + audio) via **ffmpeg**. No JavaScript is required to render: it is a pure offline CLI that runs anywhere Python runs, headless, faster than real time, with bit-for-bit reproducible output for a given seed.
+**This fork is the Python renderer.** The whole generator — physics, rendering, glow, particles, sound — is implemented in **Python + Pillow + numpy** and muxed to MP4 (H.264 + audio) via **ffmpeg**. No JavaScript is required to render: it is a pure offline CLI that runs anywhere Python runs, headless, faster than real time, with bit-for-bit reproducible output for a given seed.
 
-It is a faithful port of the original browser version (vanilla JS + Canvas 2D, [`main` branch](https://github.com/yurchik228336/zalipalki/tree/main), [live demo](https://yurchik228336.github.io/zalipalki/)). The JS version still works in the browser if you want to tweak sliders interactively; the Python version is what you use to actually render footage. How close the two are is measured in the [Python vs JS](#python-vs-js) section below.
+### This fork vs the original
+
+| | Original: [zalipalki](https://github.com/yurchik228336/zalipalki) | This fork: **brainrot** (`python` branch) |
+|---|---|---|
+| Implementation | vanilla JS + Canvas 2D, Vite | Python + Pillow + numpy, MP4 via ffmpeg |
+| Rendering | live in the browser, records in real time | offline CLI, faster than real time, headless |
+| Interface | web UI: sliders, shareable links, favorites, PWA | every preset parameter is a CLI flag |
+| Use it for | interactive tweaking, screenshots from the browser | batch rendering, CI, servers, scripted pipelines |
+| Shared | the same 18 presets, the same physics (fixed 1/120 s step), the same params and seeded RNG — fidelity to the original is [measured per preset](#python-vs-js) | |
+
+The original browser version ([`main` branch](https://github.com/yurchik228336/zalipalki/tree/main), [live demo](https://yurchik228336.github.io/zalipalki/)) is still the best place to play with sliders; this fork is what you use to actually render footage.
 
 ## 18 presets
 
@@ -64,8 +75,8 @@ Every preset has 8–17 settings (sliders, colors, toggles, dropdowns) — each 
 ## Quick start
 
 ```bash
-git clone -b python https://github.com/yurchik228336/zalipalki.git
-cd zalipalki
+git clone -b python https://github.com/Marsvest/brainrot.git
+cd brainrot
 pip install -r requirements.txt
 python fetch_fonts.py                              # Inter/Unbounded fonts as on the website (otherwise text falls back to Arial)
 python main.py plinko --seed 42 --seconds 10       # → zalip_plinko_42.mp4
@@ -175,5 +186,6 @@ compare/     JS vs Python frame-by-frame comparison harness (dev tool, not requi
 ## License
 
 [MIT](LICENSE) — use it, fork it, put the footage in your videos as much as you like, including monetized ones.
+© [yurchik228336](https://github.com/yurchik228336) (original) & [Marsvest](https://github.com/Marsvest) (Python port).
 
 **Keywords:** satisfying video generator, satisfying physics simulation, brainrot gameplay alternative, split screen background, tiktok bottom video, bottom half of split clips, physics balls, ball in rings, content farm, Python video rendering, Pillow, ffmpeg, TikTok, YouTube Shorts, Reels.
