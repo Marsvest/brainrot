@@ -12,7 +12,7 @@ def spiro_create(p, api):
     S = p['size']
     size = math.ceil(S * 2 + 60)
     ox = cx - size / 2; oy = cy - size / 2
-    board = Board(size, size, 2)  # 2×: сглаживание линий получается при уменьшении кадра, как AA canvas
+    board = Board(size, size, api.ss)  # в разрешении сцены: сглаживание линий получается при уменьшении кадра, как AA canvas
     Rg = S; rg = (S * p['teeth']) / max(p['teeth'] + 1, p['ring']); d = rg * p['pen']
 
     def gcd(a, b):
@@ -67,8 +67,8 @@ def spiro_create(p, api):
         if p['gears'] and p['mode'] == 'spiro' and not done:
             k = (Rg - rg) / rg
             mx = cx + (Rg - rg) * math.cos(u); my = cy + (Rg - rg) * math.sin(u)
-            g.arc(cx, cy, Rg, 0, TAU, 'rgba(255,255,255,0.18)', 3)
-            g.arc(mx, my, rg, 0, TAU, 'rgba(255,255,255,0.35)', 3)
+            g.circle(cx, cy, Rg, stroke='rgba(255,255,255,0.18)', width=3)
+            g.circle(mx, my, rg, stroke='rgba(255,255,255,0.35)', width=3)
             g.line(mx, my, mx + d * math.cos(k * u), my - d * math.sin(k * u),
                    'rgba(255,255,255,0.35)', 3)
         c = palette(p['palette'], (u / t_end) * p['cycles'])

@@ -167,8 +167,9 @@ def lasers_create(p, api):
             g.circle(f['x'], f['y'], f['r'] * 1.9, stroke=f['color'], width=2)
             g.set_alpha(1)
             g.circle(f['x'], f['y'], f['r'], fill='#fff' if f['hit'] > 0 else '#0b0b10')
-            g.arc(f['x'], f['y'], f['r'] * 0.85, -math.pi / 2,
-                  -math.pi / 2 + TAU * max(0, f['hp'] / p['hp']), f['color'], max(3, f['r'] * 0.25))
+            # полоса здоровья: дуга с плоскими концами (lineCap в canvas здесь 'butt')
+            round_arc(g, f['x'], f['y'], f['r'] * 0.85, -math.pi / 2,
+                      -math.pi / 2 + TAU * max(0, f['hp'] / p['hp']), f['color'], max(3, f['r'] * 0.25), caps=False)
             g.circle(f['x'] + math.cos(f['orb']) * f['r'] * 1.9, f['y'] + math.sin(f['orb']) * f['r'] * 1.9,
                      f['r'] * 0.45, fill=f['color'])
             g.circle(f['x'], f['y'], f['r'] * 0.3, fill=f['color'])

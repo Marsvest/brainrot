@@ -88,8 +88,8 @@ def create_ring_sim(p, api, mode):
                 g.ellipse(ex, ey, er, er * 0.15 if blink > 0 else er * 1.15, fill='#fff')
                 if blink <= 0:
                     g.circle(ex + lx * 0.5, ey + ly * 0.5, er * 0.55, fill='#111')
-            g.arc(ball['x'] + lx, ball['y'] + ball['r'] * 0.25 + ly, ball['r'] * 0.28, 0.2,
-                  math.pi - 0.2, '#111', max(1.5, ball['r'] * 0.09))
+            round_arc(g, ball['x'] + lx, ball['y'] + ball['r'] * 0.25 + ly, ball['r'] * 0.28, 0.2,
+                      math.pi - 0.2, '#111', max(1.5, ball['r'] * 0.09))
 
     def step(h):
         nonlocal t, cur, bounces, ring_time, done_t, squash, blink
