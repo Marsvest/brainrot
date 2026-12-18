@@ -9,7 +9,7 @@ from engine.color import hsl_to_hex
 def neon_create(p, api):
     cx, cy, rng = api.cx, api.cy, api.rng
     R = p['R']; size = math.ceil(R * 2 + 20); ox = cx - size / 2; oy = cy - size / 2
-    board = Board(size, size, 2)  # 2×: сглаживание линий получается при уменьшении кадра, как AA canvas
+    board = Board(size, size, api.ss)  # в разрешении сцены: сглаживание линий получается при уменьшении кадра, как AA canvas
     balls = []
     for i in range(p['balls']):
         a = rng() * TAU; d = rng() * R * 0.5

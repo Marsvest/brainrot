@@ -62,7 +62,7 @@ class Stage:
         self.rng = make_rng(self.seed)
         stage = self
         self.api = SimpleNamespace(
-            W=W, H=H, cx=540, cy=960, rng=self.rng, fx=self.fx, thumb=self.thumb,
+            W=W, H=H, cx=540, cy=960, rng=self.rng, fx=self.fx, thumb=self.thumb, ss=self.ss,
             shake=lambda a: setattr(stage, 'shake_amt', min(36, stage.shake_amt + a)),
             sound=lambda n, o=None: stage.audio.play(n, o, stage.time) if stage.audio else None,
         )
