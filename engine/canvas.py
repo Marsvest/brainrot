@@ -131,31 +131,57 @@ class G:
         return v * self.ss
 
     def circle(self, x, y, r, fill=None, stroke=None, width=1):
-        p = self._p(x - r, y - r, x + r, y + r)
+        # Контур canvas центрирован на окружности, а PIL рисует его внутри рамки — рамку шире на половину толщины.
+        # Эллипс PIL шире круга на ~0.4 px устройства — рамку уже на 0.45 (замерено на точном покрытии),
+        # но не уже 1 px устройства: вырожденные круги (короткие круглые концы линий) не должны инвертироваться.
+        R = r + width / 2 if stroke is not None else r
+        x0, y0, x1, y1 = self._p(x - R, y - R, x + R, y + R)
+        inset = min(0.45, (x1 - x0 - 1) / 2, (y1 - y0 - 1) / 2)
+        if inset > 0:
+            x0 += inset; y0 += inset; x1 -= inset; y1 -= inset
+            if x1 < x0:
+                x0 = x1 = (x0 + x1) / 2
+            if y1 < y0:
+                y0 = y1 = (y0 + y1) / 2
         kw = {}
         if fill is not None:
             kw['fill'] = self._c(fill)
         if stroke is not None:
             kw['outline'] = self._c(stroke)
             kw['width'] = max(1, round(self._s(width)))
-        self.d.ellipse(p, **kw)
+        self.d.ellipse([x0, y0, x1, y1], **kw)
 
     def rect(self, x, y, w, h, fill=None):
-        self.d.rectangle(self._p(x, y, x + w, y + h), fill=self._c(fill))
+        # PIL заливает прямоугольник, включая пиксель правого/нижнего края, и отбрасывает дробную часть координат:
+        # fillRect(x, y, w, h) в canvas — ровно [x, x+w]×[y, y+h], поэтому округляем к границам пикселей устройства
+        x0, y0, x1, y1 = self._p(x, y, x + w, y + h)
+        x0, x1 = round(x0), round(x1)
+        y0, y1 = round(y0), round(y1)
+        if x1 > x0 and y1 > y0:
+            self.d.rectangle([x0, y0, x1 - 1, y1 - 1], fill=self._c(fill))
 
     def stroke_rect(self, x, y, w, h, color, width=1):
-        self.d.rectangle(self._p(x, y, x + w, y + h), outline=self._c(color),
-                         width=max(1, round(self._s(width))))
+        # strokeRect в canvas центрирует контур на сторонах прямоугольника, а PIL рисует его внутри рамки —
+        # расширяем рамку на половину толщины и округляем к границам пикселей устройства
+        wd = max(1, round(self._s(width)))
+        x0, y0, x1, y1 = self._p(x, y, x + w, y + h)
+        self.d.rectangle([round(x0 - wd / 2), round(y0 - wd / 2), round(x1 + wd / 2) - 0.01, round(y1 + wd / 2) - 0.01],
+                         outline=self._c(color), width=wd)
 
     def round_rect(self, x, y, w, h, r, fill=None, stroke=None, width=1):
-        p = self._p(x, y, x + w, y + h)
+        # как rect: правый/нижний край — строго по границе, без «включительного» пикселя PIL
+        x0, y0, x1, y1 = self._p(x, y, x + w, y + h)
+        x0, x1 = round(x0), round(x1)
+        y0, y1 = round(y0), round(y1)
+        if x1 <= x0 or y1 <= y0:
+            return
         kw = {}
         if fill is not None:
             kw['fill'] = self._c(fill)
         if stroke is not None:
             kw['outline'] = self._c(stroke)
             kw['width'] = max(1, round(self._s(width)))
-        self.d.rounded_rectangle(p, radius=self._s(r), **kw)
+        self.d.rounded_rectangle([x0, y0, x1 - 1, y1 - 1], radius=self._s(r), **kw)
 
     def line(self, x1, y1, x2, y2, color, width=1, cap='butt'):
         w = max(1, round(self._s(width)))
@@ -177,7 +203,15 @@ class G:
                    width=max(1, round(self._s(width))))
 
     def ellipse(self, cx, cy, rx, ry, fill=None):
-        self.d.ellipse(self._p(cx - rx, cy - ry, cx + rx, cy + ry), fill=self._c(fill))
+        x0, y0, x1, y1 = self._p(cx - rx, cy - ry, cx + rx, cy + ry)
+        inset = min(0.45, (x1 - x0 - 1) / 2, (y1 - y0 - 1) / 2)
+        if inset > 0:
+            x0 += inset; y0 += inset; x1 -= inset; y1 -= inset
+            if x1 < x0:
+                x0 = x1 = (x0 + x1) / 2
+            if y1 < y0:
+                y0 = y1 = (y0 + y1) / 2
+        self.d.ellipse([x0, y0, x1, y1], fill=self._c(fill))
 
     def polygon(self, pts, fill=None):
         self.d.polygon(self._p(*[c for pt in pts for c in pt]), fill=self._c(fill))
@@ -195,11 +229,13 @@ class G:
             return
         box = (bx0 - x0, by0 - y0, bx1 - x0, by1 - y0)
         if getattr(img, 'premul', False):
-            # canvas хранит premultiplied-пиксели: out = src + dst·(1 − a)
-            src = np.asarray(im.crop(box), dtype=np.float32)
-            dst = np.asarray(self.im.crop((bx0, by0, bx1, by1)).convert('RGB'), dtype=np.float32)
-            out = src[..., :3] + dst * ((255 - src[..., 3:4]) / 255)
-            self.im.paste(Image.fromarray(np.clip(np.rint(out), 0, 255).astype(np.uint8)), (bx0, by0))
+            # canvas хранит premultiplied-пиксели: out = src + dst·(1 − a). Целочисленные операции PIL (uint8):
+            # вариант на numpy/float32 стоил 3.3 с на кадр при ss=8
+            src = im.crop(box)
+            inv = src.getchannel('A').point(lambda v: 255 - v)
+            dst = self.im.crop((bx0, by0, bx1, by1)).convert('RGB')
+            out = ImageChops.add(src.convert('RGB'), ImageChops.multiply(dst, Image.merge('RGB', (inv, inv, inv))))
+            self.im.paste(out, (bx0, by0))
             return
         if im.mode == 'RGBA':
             region = self.im.crop((bx0, by0, bx1, by1)).convert('RGBA')
