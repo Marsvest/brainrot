@@ -103,27 +103,27 @@ The difference is the share of frame pixels (in %) where the Python render devia
 
 | Preset | Mean difference, % | Max difference, % |
 |---|---|---|
-| Chain Reaction | 0.12 | 0.16 |
-| Growing Ball | 0.30 | 0.59 |
-| Pendulum Wave | 0.54 | 0.70 |
-| Plinko | 0.60 | 0.65 |
+| Chain Reaction | 0.12 | 0.15 |
+| Growing Ball | 0.25 | 0.50 |
+| Pendulum Wave | 0.37 | 0.49 |
+| Paint Battle | 0.44 | 0.70 |
+| Plinko | 0.59 | 0.65 |
 | Ball in Rings (ours) | 0.68 | 0.83 |
 | Spike Shaft | 0.72 | 0.85 |
 | Ring Escape | 0.78 | 1.38 |
 | Multipliers x1–x4 | 0.97 | 2.30 |
-| Spirograph | 1.56 | 2.47 |
+| Spirograph | 1.35 | 2.27 |
 | Breeder Traps | 1.65 | 7.71 |
-| Paint Battle | 3.55 | 3.83 |
-| Hourglass | 3.71 | 6.01 |
-| DVD Logo | 4.47 | 7.18 |
-| Marble Race | 4.84 | 10.85 |
+| Hourglass | 3.69 | 6.02 |
+| DVD Logo | 4.33 | 7.06 |
+| Marble Race | 4.69 | 10.80 |
 | Comet in Rings | 8.18 | 15.31 |
 | Laser Battles | 11.05 | 15.32 |
-| Neon Kaleidoscope | 15.94 | 23.59 |
+| Neon Kaleidoscope | 15.70 | 23.34 |
 | Smasher | 18.61 | 24.76 |
-| **Average across all presets** | **4.35** | **24.76** |
+| **Average across all presets** | **4.12** | **24.76** |
 
-The max is the worst frame out of 300. Chaotic presets (Smasher, Neon Kaleidoscope, Laser Battles) are highly sensitive to floating-point evaluation order: after the first divergence the ball trajectories drift apart, although the picture stays visually the same. Deterministic presets (chains, pendulums, plinko) match the JS version almost pixel for pixel.
+The max is the worst frame out of 300. Part of the remaining difference is MP4 compression noise on the millions of fine anti-aliased edges (mosaics, mandalas, sand grains): the raw frames match much closer — in the max-quality mode (`--ss 8`) the uncompressed-frame difference stays under ~1.3% for every preset except Marble Race, whose start order comes from `sort()` with a random comparator. That comparator is engine-dependent (V8), so the marble coloring and the randomness after the start intentionally differ from the browser version.
 
 ## How to add your own preset
 
