@@ -66,6 +66,15 @@ write_wav('_test.wav', track)
 check('звук: wav пишется', os.path.getsize('_test.wav') > 1000)
 os.remove('_test.wav')
 
+# --- sort() V8 (гонка): порядок и число вызовов компаратора — эталоны сняты в node, v8 13.6
+from presets.common import v8_sort
+for n, seed, want, calls in [(2, 1, [0, 1], 1), (3, 1, [0, 1, 2], 3), (3, 2, [0, 2, 1], 4), (3, 3, [2, 0, 1], 4),
+                             (8, 1, [7, 6, 0, 1, 4, 2, 5, 3], 16), (8, 2, [0, 6, 4, 5, 2, 7, 1, 3], 17),
+                             (12, 1, [9, 7, 8, 6, 0, 11, 1, 4, 2, 5, 10, 3], 30), (12, 3, [4, 2, 0, 5, 8, 3, 7, 6, 11, 10, 9, 1], 30)]:
+    r, used = mulberry32(seed), []
+    got = v8_sort(range(n), lambda: (used.append(1), r())[1])
+    check(f'v8 sort n={n} seed={seed}: порядок и расход rng', got == want and len(used) == calls)
+
 # --- точное покрытие фигур (engine/raster): против плотной выборки 150×150 на пиксель
 import engine.raster as raster
 _t = (np.arange(150) + 0.5) / 150

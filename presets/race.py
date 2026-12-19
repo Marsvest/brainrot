@@ -2,7 +2,7 @@
 import math
 from engine.stage import Sim
 from engine.physics import TAU, DEG, collide_circle_point, collide_segment, collide_rot_segment, collide_all, clamp_speed
-from presets.common import banner
+from presets.common import banner, v8_sort
 
 RACERS = [
     ['Красный', '#ff3b3b'], ['Синий', '#3b82ff'], ['Зелёный', '#22e06b'], ['Жёлтый', '#ffd60a'],
@@ -31,8 +31,8 @@ def race_create(p, api):
                              'y': y + rng.range(-row_h * 0.25, row_h * 0.25), 'r': 9})
     balls = []
     n = round(p['racers'])
-    # shortcut: порядок цветов старта не совпадает с JS (компаратор sort() у V8 не воспроизводится), влияет только на раскраску
-    order = sorted(range(n), key=lambda _: rng() - 0.5)
+    # порядок цветов старта — sort() со случайным компаратором, как в V8 (важен каждый вызов rng())
+    order = v8_sort(range(n), rng)
     for k, ci in enumerate(order):
         balls.append({'x': cx + (k - (n - 1) / 2) * (p['ballR'] * 2.4), 'y': top + 40,
                       'vx': rng.range(-40, 40), 'vy': 0, 'r': p['ballR'],
