@@ -25,6 +25,9 @@ vals = [r3() for _ in range(1000)]
 check('rng: значения в [0,1)', all(0 <= v < 1 for v in vals))
 check('rng: range в границах', all(5 <= r3.range(5, 10) <= 10 for _ in range(100)))
 check('rng: int целые в границах', all(3 <= (v := r3.int(3, 4)) <= 4 for _ in range(50)))
+# Math.floor, а не обрезка к нулю: при r() < 1/7 значение < -2, floor даёт -3; обрезка никогда бы не дала -3
+r4 = make_rng(7)
+check('rng: int(-3, 3) — нижняя граница достижима', [r4.int(-3, 3) for _ in range(500)].count(-3) > 30)
 # Эталон — реальный JS (проверено node): mulberry32(0) и mulberry32(42)
 check('rng: известный вектор mulberry32(0)', abs(mulberry32(0)() - 0.26642920868471265) < 1e-12)
 check('rng: известный вектор mulberry32(42)', abs(mulberry32(42)() - 0.6011037519201636) < 1e-12)

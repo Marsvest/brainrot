@@ -1,5 +1,6 @@
 # Детерминированный генератор случайных чисел (mulberry32): один и тот же сид — одна и та же симуляция.
 # Порция src/engine/rng.js: все операции маскируются до 32 бит, как |0 / >>>0 в JS.
+import math
 from types import SimpleNamespace
 
 M32 = 0xFFFFFFFF
@@ -28,7 +29,7 @@ def make_rng(seed):
         return r()
 
     rng.range = lambda a, b: a + (b - a) * r()
-    rng.int = lambda a, b: int(a + (b - a + 1) * r())  # Math.floor
+    rng.int = lambda a, b: math.floor(a + (b - a + 1) * r())  # Math.floor, не обрезка к нулю
     rng.pick = lambda arr: arr[int(r() * len(arr))]
     rng.sign = lambda: -1 if r() < 0.5 else 1
     return rng
