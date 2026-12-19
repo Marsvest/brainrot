@@ -43,12 +43,20 @@ def render_video(preset, params, seed, *, seconds=10, fps=30, res=(1080, 1920), 
             proc.stdin.write(frame_bytes())
             if not quiet and (f % 10 == 0 or f == total - 1):
                 print(f'\r  кадр {f + 1}/{total}', end='', flush=True)
+    except OSError:
+        if proc.poll() is None:  # ffmpeg жив — ошибка не в нём, не глушить
+            raise
     finally:
-        proc.stdin.close()
+        try:
+            proc.stdin.close()  # при мёртвом ffmpeg close может сам упасть — не маскировать его ошибку
+        except OSError:
+            pass
         err = proc.stderr.read().decode(errors='replace')
         code = proc.wait()
         proc.stderr.close()
     if code != 0:
+        if os.path.exists(tmp):
+            os.remove(tmp)
         sys.exit(f'ffmpeg (видео) упал с кодом {code}:\n{err}')
     if not quiet:
         print()
