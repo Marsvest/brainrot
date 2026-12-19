@@ -23,7 +23,7 @@
 
 The «streamer on top, satisfying loop on bottom» format keeps viewers watching until the end of the clip. **Brainrot** renders those **satisfying videos** for you: pick a preset, run it with a seed, and get a ready MP4 1080×1920 for CapCut, Premiere or DaVinci Resolve.
 
-**This fork is the Python renderer.** The whole generator — physics, rendering, glow, particles, sound — is implemented in **Python + Pillow + numpy** and muxed to MP4 (H.264 + audio) via **ffmpeg**. No JavaScript is required to render: it is a pure offline CLI that runs anywhere Python runs, headless, faster than real time, with bit-for-bit reproducible output for a given seed.
+**This fork is the Python renderer.** The whole generator — physics, rendering, glow, particles, sound — is implemented in **Python + Pillow + numpy** and muxed to MP4 (H.264 + audio) via **ffmpeg**. No JavaScript is required to render: it is a pure offline CLI that runs anywhere Python runs, headless, faster than real time, with reproducible output for a given seed.
 
 ### This fork vs the original
 
@@ -65,7 +65,7 @@ Every preset has 8–17 settings (sliders, colors, toggles, dropdowns) — each 
 ## Features
 
 - 🎬 **Offline MP4 rendering** 1080×1920 (any `--res`), 30 or 60 fps, any duration, H.264 + synthesized sound via ffmpeg. Frame area: full, square, or bottom-half only 1080×960.
-- 🌱 **Seeds**: the same «preset + parameters + seed» always render the exact same video — pixel for pixel, run after run.
+- 🌱 **Seeds**: the same «preset + parameters + seed» always render the exact same video — pixel for pixel, run after run (text needs the fonts from `fetch_fonts.py`; without them the fallback font differs between machines).
 - 🔊 **Sound** synthesized on the fly (impacts, notes) and muxed into the MP4; `--no-sound` to opt out.
 - ⛶ Every preset parameter is a **CLI flag** (`--gravity`, `--palette`, `--ballR`…) — easy to script and batch.
 - ✨ Glow (bloom), particles, trails, screen shake, 4 backgrounds, counters and a title overlay.
@@ -158,7 +158,6 @@ def create(params, api):          # api: rng, cx, cy, fx (particles), shake(), s
 
 PRESET = {
     'id': 'my-preset',
-    'cat': 'rings',               # rings | multiply | battle | art
     'title': 'My preset',
     'desc': 'Short description',
     'params': [

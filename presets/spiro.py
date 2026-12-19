@@ -82,7 +82,7 @@ def spiro_create(p, api):
     return sim
 
 SPIRO = {
-    'id': 'spiro', 'cat': 'art', 'isNew': True,
+    'id': 'spiro',
     'title': 'Спирограф',
     'desc': 'Гипнотические узоры спирографа и гармонографа рисуются светящимся пером прямо на глазах.',
     'params': [

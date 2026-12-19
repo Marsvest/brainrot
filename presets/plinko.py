@@ -138,7 +138,7 @@ def plinko_create(p, api):
     return sim
 
 PLINKO = {
-    'id': 'plinko', 'cat': 'multiply', 'isNew': True,
+    'id': 'plinko',
     'title': 'Плинко',
     'desc': 'Доска Гальтона: шарики сыплются сквозь гвоздики в лузы с множителями. Собирается колокол распределения.',
     'params': [

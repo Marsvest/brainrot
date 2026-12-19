@@ -74,8 +74,6 @@ def pendulum_create(p, api):
 
 PENDULUM = {
     'id': 'pendulum',
-    'cat': 'art',
-    'isNew': True,
     'title': 'Волна маятников',
     'desc': 'Ряд маятников разной длины: они расходятся в змейку, хаос и снова сходятся в одну линию.',
     'params': [

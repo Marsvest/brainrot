@@ -98,7 +98,7 @@ def dvd_create(p, api):
     return Sim(step=step, render=render, stats=stats)
 
 DVD = {
-    'id': 'dvd', 'cat': 'art', 'isNew': True,
+    'id': 'dvd',
     'title': 'DVD-логотип',
     'desc': 'Тот самый логотип DVD отскакивает от стенок и меняет цвет. Попадёт ли ровно в угол? (Спойлер: да.)',
     'params': [
