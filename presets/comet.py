@@ -122,14 +122,16 @@ def comet_create(p, api):
             g.set_alpha(max(0, w['a']))
             round_arc(g, cx, cy, w['r'], 0, TAU, '#ffb347', 14 * w['a'])
             g.set_alpha(1)
-        # хвост кометы (в canvas — 'lighter'; здесь альфа, свечение добавляет bloom сцены)
+        # хвост кометы — сложением ('lighter'), как в canvas
         n = len(trail) // 2
+        g.lighter(True)
         for k in range(1, n):
             f = k / n
             g.set_alpha(f * 0.9)
             g.line(trail[(k - 1) * 2], trail[(k - 1) * 2 + 1], trail[k * 2], trail[k * 2 + 1],
                    mix('#ff2a00', '#ffe066', f) if fire > 0 else p['cometColor'],
                    comet['r'] * 2 * f * (1.4 if fire > 0 else 1), cap='round')
+        g.lighter(False)
         g.set_alpha(1)
         g.circle(comet['x'], comet['y'], comet['r'] * (1.25 if fire > 0 else 1), fill='#fff')
         if done_t >= 0:
