@@ -103,6 +103,27 @@ def _arc_dist(X, Y):  # до дуги: по радиусу внутри диап
     return np.where(on, np.abs(np.hypot(X - cx, Y - cy) - r), ends)
 check('raster: дуга с круглыми концами', _cov_err(raster.arc(cx, cy, r, half, a0, a1), lambda X, Y: _arc_dist(X, Y) <= half) < 0.008)
 
+# --- canvas: премультиплицированный Board и наложение G — векторы по формулам canvas
+# (см. комментарии в canvas.py: 'lighter' складывает premul-цвет и альфу, fade = round(v·(255−a8)/255),
+#  erase = destination-out; значения фиксируют формулы, чтобы регресс ловился без прогона сравнения с JS)
+from engine.canvas import Board, G
+b = Board(6, 4, 1)
+b.line(0.5, 2, 5.5, 2, '#ff0000', 1)
+row = np.asarray(b.im)[2]
+check('canvas: Board.line — premul-вставка (половинное покрытие)', row[2].tolist() == [128, 0, 0, 128] and row[0].tolist() == [114, 0, 0, 114])
+b.fade(0.5)
+row = np.asarray(b.im)[2]
+check('canvas: Board.fade — rgb и альфа по формуле браузера', row[2].tolist() == [64, 0, 0, 192] and row[0].tolist() == [57, 0, 0, 185])
+b.erase(3, 2, 1.0)
+row = np.asarray(b.im)[2]
+check('canvas: Board.erase — destination-out', row[2].tolist() == [14, 0, 0, 41] and row[0].tolist() == [57, 0, 0, 185])
+g = G(6, 4, 1)
+g.circle(3, 2, 1.5, fill='rgba(255,128,0,0.5)')
+check('canvas: G.circle — source-over с альфой', np.asarray(g.im)[2][3].tolist() == [128, 64, 0])
+g.lighter(True)
+g.circle(3, 2, 1.5, fill='#00ff00')
+check('canvas: G.lighter — сложение с насыщением', np.asarray(g.im)[2][3].tolist() == [128, 255, 0])
+
 # --- полный пайплайн: короткий ролик через ffmpeg
 out = render_video(by_id('dvd'), defaults(by_id('dvd')), 1, seconds=0.6, fps=30,
                    res=(360, 640), ss=1, out='_test.mp4', quiet=True)
