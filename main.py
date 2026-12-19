@@ -67,7 +67,12 @@ def main(argv=None):
         v = getattr(ns, p['key'])
         if v is not None and v != p['def']:
             params[p['key']] = clamp(preset, p['key'], v) if p['type'] == 'range' else v
-    w, h = (int(x) for x in ns.res.lower().split('x'))
+    try:
+        w, h = (int(x) for x in ns.res.lower().split('x'))
+        if w <= 0 or h <= 0:
+            raise ValueError
+    except ValueError:
+        raise SystemExit(f'--res: ожидалось разрешение WxH (например 1080x1920), получено {ns.res!r}')
     out = ns.out or f'zalip_{ns.preset}_{ns.seed}.mp4'
     render_video(preset, params, ns.seed, seconds=ns.seconds, fps=ns.fps, res=(w, h),
                  ss=ns.ss, area=ns.area, glow=ns.glow, bg=ns.bg, title=ns.title,
