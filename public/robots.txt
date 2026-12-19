@@ -1,4 +1,0 @@
-User-agent: *
-Allow: /
-
-Sitemap: https://yurchik228336.github.io/zalipalki/sitemap.xml
