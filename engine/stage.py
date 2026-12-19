@@ -5,7 +5,7 @@ import numpy as np
 from PIL import Image, ImageFilter, ImageDraw
 from .fx import Particles
 from .rng import make_rng
-from .canvas import G, parse_color
+from .canvas import G, parse_color, load_font
 
 W, H = 1080, 1920
 # Области кадра в мировых координатах (мир всегда 1080×1920). guide — зона «под вебку».
@@ -120,32 +120,22 @@ class Stage:
             g.set_alpha(1)
 
     def render_frame(self):
-        """Полный кадр мира 1080×1920 (1×): bg → sim → fx → bloom → overlay."""
+        """Полный кадр мира 1080×1920 (1×): bg → sim → fx ('lighter') → bloom → overlay."""
         g = G(W, H, self.ss)
-        g.set_alpha(1)
         self.draw_bg(g)
         sh = self.shake_amt if self.shake_amt > 0.3 else 0
         shx = (self._jitter() - 0.5) * 2 * sh if sh else 0
         shy = (self._jitter() - 0.5) * 2 * sh if sh else 0
         g.offset(shx, shy)
         self.sim.render(g)
-        frame = g.frame()                     # 1×, с антиалиасингом
-        frame = self._add_fx(frame, shx, shy) # частицы ('lighter')
+        g.lighter(True)      # частицы складываются с кадром, по одной
+        self.fx.render(g)
+        g.lighter(False)
+        g.set_alpha(1)
+        frame = g.frame()    # 1×
         frame = self._bloom(frame)            # свечение
         frame = self._overlay(frame)          # заголовок и счётчики
         return frame
-
-    def _add_fx(self, frame, shx, shy):
-        if not self.fx.p:
-            return frame
-        g = G(W, H, self.ss, color='#000')
-        g.offset(shx, shy)
-        # частицы рисуются на чёрном слое и складываются ('lighter'); редкие наложения
-        # частиц друг на друга дают max вместо суммы — визуально неотличимо
-        self.fx.render(g)
-        fx1 = np.asarray(g.frame(), dtype=np.float32)
-        base = np.asarray(frame, dtype=np.float32)
-        return Image.fromarray(np.rint(base + fx1).clip(0, 255).astype(np.uint8))
 
     def _bloom(self, img):
         glow = self.settings['glow']
@@ -169,29 +159,29 @@ class Stage:
         gd = guide_of(st['area'])
         if not st['title'] and not (st['counters'] and self.sim.stats):
             return frame
-        # оверлей в 1×: браузер рисует его на канвасе экспортного разрешения, текст PIL сглаживает сам
-        ov = G(W, H, 1, mode='RGBA')
-        ov.im = Image.new('RGBA', (W, H), (0, 0, 0, 0))
-        ov.d = ImageDraw.Draw(ov.im, 'RGBA')
+        # оверлей в 1×: браузер рисует его на канвасе экспортного разрешения
+        ov = Image.new('RGBA', (W, H), (0, 0, 0, 0))
+        d = ImageDraw.Draw(ov, 'RGBA')
         if st['title']:
-            for i, ln in enumerate(_wrap(ov, st['title'], 960)):
-                y = gd['y'] + 40 + i * 78
-                ov.text(540, y, ln, 66, '#fff', weight=900, anchor='ma', family='Unbounded',
-                        stroke_w=12, stroke_color='rgba(0,0,0,0.85)')
+            f = load_font(66, 900, family='Unbounded')
+            for i, ln in enumerate(_wrap(d, f, st['title'], 960)):
+                d.text((540, gd['y'] + 40 + i * 78), ln, font=f, anchor='ma', fill='#fff',
+                       stroke_width=12, stroke_fill='rgba(0,0,0,0.85)')
         if st['counters'] and self.sim.stats:
+            f = load_font(38, 800)
             pad, gap, hh = 26, 18, 68
             texts = [f'{k}: {v}' for k, v in self.sim.stats()]
-            ws = [ov.measure(t, 38, weight=800) + pad * 2 for t in texts]
+            ws = [d.textlength(t, font=f) + pad * 2 for t in texts]
             total = sum(ws) + gap * (len(ws) - 1)
             x = 540 - total / 2
             y = gd['y'] + gd['h'] - 50 - hh
             for t, wi in zip(texts, ws):
-                ov.round_rect(x, y, wi, hh, hh / 2, fill='rgba(10,10,14,0.72)',
-                              stroke='rgba(167,139,250,0.75)', width=3)
-                ov.text(x + pad, y + hh / 2 + 2, t, 38, '#fff', weight=800, anchor='lm')
+                d.rounded_rectangle([x, y, x + wi, y + hh], hh / 2, fill='rgba(10,10,14,0.72)',
+                                    outline='rgba(167,139,250,0.75)', width=3)
+                d.text((x + pad, y + hh / 2 + 2), t, font=f, anchor='lm', fill='#fff')
                 x += wi + gap
         frame = frame.convert('RGBA')
-        frame.alpha_composite(ov.im)
+        frame.alpha_composite(ov)
         return frame
 
     def advance(self, seconds):
@@ -204,8 +194,7 @@ class Stage:
 def _radial(g, cx, cy, r0, r1, stops):
     """Радиальный градиент как createRadialGradient(p0==p1==центр) — numpy по всему холсту."""
     ss = g.ss
-    arr = np.asarray(g.im).astype(np.float32)
-    hgt, wdt = arr.shape[:2]
+    hgt, wdt = g.buf.shape[:2]
     ys, xs = np.mgrid[0:hgt, 0:wdt]
     d = np.hypot(xs - cx * ss, ys - cy * ss)
     t = np.clip((d - r0 * ss) / (max(r1 - r0, 1e-6) * ss), 0, 1)
@@ -219,15 +208,15 @@ def _radial(g, cx, cy, r0, r1, stops):
         col[m] = a + k[m, None] * (b - a)
         done |= m
     col[~done] = parse_color(stops[-1][0])[:3]  # за последним стопом — цвет стопа
-    g.im.paste(Image.fromarray(np.rint(col).clip(0, 255).astype(np.uint8)), (0, 0))
+    g.buf[:] = np.rint(col).clip(0, 255).astype(np.uint8)
 
-def _wrap(g, text, max_w):
+def _wrap(d, f, text, max_w):
     out = []
     for para in str(text).split('\n'):
         line = ''
         for w in para.split():
             t = line + ' ' + w if line else w
-            if g.measure(t, 66, weight=900, family='Unbounded') > max_w and line:
+            if d.textlength(t, font=f) > max_w and line:
                 out.append(line)
                 line = w
             else:

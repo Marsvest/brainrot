@@ -66,6 +66,32 @@ write_wav('_test.wav', track)
 check('звук: wav пишется', os.path.getsize('_test.wav') > 1000)
 os.remove('_test.wav')
 
+# --- точное покрытие фигур (engine/raster): против плотной выборки 150×150 на пиксель
+import engine.raster as raster
+_t = (np.arange(150) + 0.5) / 150
+def _ref(ind, x0, y0, cols, rows):
+    xs = x0 + np.arange(cols)[None, None, :, None] + _t[None, None, None, :]
+    ys = y0 + np.arange(rows)[:, None, None, None] + _t[None, :, None, None]
+    return ind(xs, ys).reshape(rows, 150, cols, 150).mean(axis=(1, 3))
+def _cov_err(tile, ind):
+    y, x, cov = tile
+    return float(np.abs(cov - _ref(ind, x, y, cov.shape[1], cov.shape[0])).max())
+cx, cy, r = 4.3, 5.6, 2.7
+check('raster: круг — точная площадь', _cov_err(raster.disc(cx, cy, r), lambda X, Y: np.hypot(X - cx, Y - cy) <= r) < 0.008)
+x1, y1, x2, y2, h = 2.2, 7.1, 8.4, 3.3, 1.1
+def _seg_dist(X, Y):
+    dx, dy = x2 - x1, y2 - y1
+    q = np.clip(((X - x1) * dx + (Y - y1) * dy) / (dx * dx + dy * dy), 0, 1)
+    return np.hypot(X - x1 - q * dx, Y - y1 - q * dy)
+check('raster: линия с круглыми концами', _cov_err(raster.capsule(x1, y1, x2, y2, h), lambda X, Y: _seg_dist(X, Y) <= h) < 0.008)
+a0, a1, half = 0.4, 2.3, 0.4
+def _arc_dist(X, Y):  # до дуги: по радиусу внутри диапазона углов, иначе до ближайшего конца
+    on = (np.arctan2(Y - cy, X - cx) - a0) % (2 * np.pi) <= a1 - a0
+    ends = np.minimum(np.hypot(X - (cx + r * np.cos(a0)), Y - (cy + r * np.sin(a0))),
+                      np.hypot(X - (cx + r * np.cos(a1)), Y - (cy + r * np.sin(a1))))
+    return np.where(on, np.abs(np.hypot(X - cx, Y - cy) - r), ends)
+check('raster: дуга с круглыми концами', _cov_err(raster.arc(cx, cy, r, half, a0, a1), lambda X, Y: _arc_dist(X, Y) <= half) < 0.008)
+
 # --- полный пайплайн: короткий ролик через ffmpeg
 out = render_video(by_id('dvd'), defaults(by_id('dvd')), 1, seconds=0.6, fps=30,
                    res=(360, 640), ss=1, out='_test.mp4', quiet=True)

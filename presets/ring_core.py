@@ -71,12 +71,7 @@ def create_ring_sim(p, api, mode):
         if character and squash > 0:
             # сжатие вдоль направления движения: оффскрин-эллипс, повёрнутый как canvas rotate(ang)
             rx = ball['r'] * (1 + squash * 0.25); ry = ball['r'] * (1 - squash * 0.2)
-            pad = 6
-            off = G(round(rx) * 2 + pad * 2, round(ry) * 2 + pad * 2, 1, mode='RGBA')
-            off.ellipse(pad + rx, pad + ry, rx, ry, fill=p['ballColor'])
-            rot = off.im.rotate(math.degrees(-ang), resample=Image.BILINEAR, expand=True)
-            holder = SimpleNamespace(im=rot, ss=1, w=rot.width, h=rot.height)
-            g.paste(holder, ball['x'] - rot.width / 2, ball['y'] - rot.height / 2)
+            g.ellipse(ball['x'], ball['y'], rx, ry, fill=p['ballColor'], rot=ang)
         else:
             g.circle(ball['x'], ball['y'], ball['r'], fill=p['ballColor'])
         if character and ball['r'] >= 6:
