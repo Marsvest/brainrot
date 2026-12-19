@@ -114,27 +114,27 @@ The difference is the share of frame pixels (in %) where the Python render devia
 
 | Preset | Mean difference, % | Max difference, % |
 |---|---|---|
-| Chain Reaction | 0.12 | 0.15 |
-| Growing Ball | 0.25 | 0.50 |
-| Pendulum Wave | 0.37 | 0.49 |
-| Paint Battle | 0.44 | 0.70 |
-| Plinko | 0.59 | 0.65 |
-| Ball in Rings (ours) | 0.68 | 0.83 |
-| Spike Shaft | 0.72 | 0.85 |
-| Ring Escape | 0.78 | 1.38 |
-| Multipliers x1–x4 | 0.97 | 2.30 |
-| Spirograph | 1.35 | 2.27 |
-| Breeder Traps | 1.65 | 7.71 |
-| Hourglass | 3.69 | 6.02 |
-| DVD Logo | 4.33 | 7.06 |
-| Marble Race | 4.69 | 10.80 |
-| Comet in Rings | 8.18 | 15.31 |
-| Laser Battles | 11.05 | 15.32 |
-| Neon Kaleidoscope | 15.70 | 23.34 |
-| Smasher | 18.61 | 24.76 |
-| **Average across all presets** | **4.12** | **24.76** |
+| Chain Reaction | 0.00 | 0.00 |
+| Ring Escape | 0.00 | 0.02 |
+| Ball in Rings (ours) | 0.01 | 0.04 |
+| Breeder Traps | 0.06 | 0.26 |
+| Paint Battle | 0.07 | 0.07 |
+| Spike Shaft | 0.15 | 0.15 |
+| Growing Ball | 0.15 | 0.37 |
+| Plinko | 0.20 | 0.22 |
+| Spirograph | 0.23 | 0.46 |
+| Laser Battles | 0.26 | 0.59 |
+| Hourglass | 0.42 | 0.50 |
+| Pendulum Wave | 0.50 | 2.32 |
+| DVD Logo | 0.57 | 0.90 |
+| Comet in Rings | 0.58 | 0.86 |
+| Multipliers x1–x4 | 0.63 | 1.89 |
+| Neon Kaleidoscope | 2.06 | 3.09 |
+| Smasher | 2.27 | 4.76 |
+| Marble Race | 3.33 | 9.03 |
+| **Average across all presets** | **0.64** | **9.03** |
 
-The max is the worst frame out of 300. Part of the remaining difference is MP4 compression noise on the millions of fine anti-aliased edges (mosaics, mandalas, sand grains): the raw frames match much closer — in the max-quality mode (`--ss 8`) the uncompressed-frame difference stays under ~1.3% for every preset except Marble Race, whose start order comes from `sort()` with a random comparator. That comparator is engine-dependent (V8), so the marble coloring and the randomness after the start intentionally differ from the browser version.
+The max is the worst frame out of 300; frames are compared raw (PNG straight from both renderers — no video compression in the loop). 14 of the 18 presets stay under 1 % even on their worst frame. The remaining gap is concentrated in five presets: Marble Race (9.03), Smasher (4.76), Neon Kaleidoscope (3.09), Pendulum Wave (2.32), Multipliers (1.89). Marble Race start order comes from `sort()` with a random comparator; the exact V8 path (natural run + binary insertion for short arrays) is reproduced in Python and verified against node traces, so its remaining difference is drift after the start, not coloring. Screen shake in the harness is pinned to the same seed as the Python port — otherwise shake frames diverge entirely.
 
 ## How to add your own preset
 
