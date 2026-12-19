@@ -1,6 +1,6 @@
 <div align="center">
 
-# ◎ Brainrot · Satisfying Video Generator
+# ◎ Brainrot-Python · Satisfying Video Generator
 
 **Free open-source generator of satisfying physics videos for the bottom half of TikTok, YouTube Shorts and Reels clips — rendered offline in Python.**
 18 presets, one-click randomness, MP4 1080×1920 with synthesized sound — no registration, no browser, no watermarks.
@@ -10,7 +10,7 @@
 [![Open the original's live demo](https://img.shields.io/badge/▶_Live_demo-yurchik228336.github.io%2Fzalipalki-8b5cf6?style=for-the-badge)](https://yurchik228336.github.io/zalipalki/)
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-a78bfa.svg)](LICENSE)
-[![Stars](https://img.shields.io/github/stars/Marsvest/brainrot?style=social)](https://github.com/Marsvest/brainrot/stargazers)
+[![Stars](https://img.shields.io/github/stars/Marsvest/brainrot-python?style=social)](https://github.com/Marsvest/brainrot-python/stargazers)
 ![Python](https://img.shields.io/badge/Python-3.10+-3776ab?logo=python&logoColor=white)
 ![PIL](https://img.shields.io/badge/render-Pillow%20%2B%20numpy-8b5cf6)
 ![ffmpeg](https://img.shields.io/badge/mux-ffmpeg%20%2B%20libx264-3ddc84?logo=ffmpeg&logoColor=white)
@@ -21,13 +21,13 @@
 
 ## What it is
 
-The «streamer on top, satisfying loop on bottom» format keeps viewers watching until the end of the clip. **Brainrot** renders those **satisfying videos** for you: pick a preset, run it with a seed, and get a ready MP4 1080×1920 for CapCut, Premiere or DaVinci Resolve.
+The «streamer on top, satisfying loop on bottom» format keeps viewers watching until the end of the clip. **Brainrot-Python** renders those **satisfying videos** for you: pick a preset, run it with a seed, and get a ready MP4 1080×1920 for CapCut, Premiere or DaVinci Resolve.
 
 **This fork is the Python renderer.** The whole generator — physics, rendering, glow, particles, sound — is implemented in **Python + Pillow + numpy** and muxed to MP4 (H.264 + audio) via **ffmpeg**. No JavaScript is required to render: it is a pure offline CLI that runs anywhere Python runs, headless, faster than real time, with reproducible output for a given seed.
 
 ### This fork vs the original
 
-| | Original: [zalipalki](https://github.com/yurchik228336/zalipalki) | This fork: **brainrot** (`python` branch) |
+| | Original: [zalipalki](https://github.com/yurchik228336/zalipalki) | This fork: **brainrot-python** (`main` branch) |
 |---|---|---|
 | Implementation | vanilla JS + Canvas 2D, Vite | Python + Pillow + numpy, MP4 via ffmpeg |
 | Rendering | live in the browser, records in real time | offline CLI, faster than real time, headless |
@@ -75,8 +75,8 @@ Every preset has 8–17 settings (sliders, colors, toggles, dropdowns) — each 
 ## Quick start
 
 ```bash
-git clone -b python https://github.com/Marsvest/brainrot.git
-cd brainrot
+git clone https://github.com/Marsvest/brainrot-python.git
+cd brainrot-python
 pip install -r requirements.txt
 python fetch_fonts.py                              # Inter/Unbounded fonts as on the website (otherwise text falls back to Arial)
 python main.py plinko --seed 42 --seconds 10       # → zalip_plinko_42.mp4
