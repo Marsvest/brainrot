@@ -1,0 +1,44 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>brainrot: JS capture</title>
+<style>
+  @font-face { font-family: Inter; src: url(/fonts/inter.ttf); font-weight: 100 900; }
+  @font-face { font-family: Unbounded; src: url(/fonts/unbounded.ttf); font-weight: 200 900; }
+</style>
+<canvas id="c"></canvas>
+<script type="module">
+import { Stage } from './js/src/engine/stage.js';
+import { byId } from './js/src/presets/index.js';
+import { defaults } from './js/src/params.js';
+import { makeRng } from './js/src/engine/rng.js';
+
+const q = new URLSearchParams(location.search);
+const post = (url, body) => fetch(url, { method: 'POST', body });
+const fail = async (e) => { await post('/fail', String((e && e.stack) || e)); };
+
+try {
+  const preset = byId(q.get('preset')), seed = +q.get('seed'), fps = +q.get('fps'), frames = +q.get('frames');
+  const canvas = document.getElementById('c');
+  canvas.width = +q.get('w'); canvas.height = +q.get('h');
+  // Тряска экрана в оригинале на Math.random; Python-порт берёт её с отдельного сида.
+  // Закрепляем тот же поток, чтобы кадры с тряской сравнивались содержательно.
+  Math.random = makeRng(0x1234abcd);
+  const stage = new Stage(canvas);
+  stage.settings.glow = +q.get('glow');
+  stage.settings.bg = q.get('bg');
+  stage.load(preset, defaults(preset), seed);
+  for (const f of ['400 40px Inter', '900 40px Inter', 'italic 900 40px Inter', 'italic 400 40px Inter',
+                   '700 40px Unbounded', '900 40px Unbounded']) await document.fonts.load(f);
+  await document.fonts.ready;
+  for (let i = 0; i < frames; i++) {
+    stage.update(1 / fps);
+    stage.render();
+    const blob = await new Promise((r) => canvas.toBlob(r, 'image/png'));
+    const res = await fetch('/frame?i=' + i, { method: 'POST', body: blob });
+    if (!res.ok) throw new Error('POST /frame failed: ' + res.status);
+  }
+  await post('/done', '');
+} catch (e) {
+  await fail(e);
+}
+</script>
